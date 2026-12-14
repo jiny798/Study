@@ -11,11 +11,11 @@
   <summary> [C#과 유니티로 만드는 MMORPG 게임 개발 시리즈] Part3: 유니티 엔진 (Rookiss) </summary>
 
 - [강의 링크](https://www.inflearn.com/courses/lecture?courseId=324817&unitId=34889)
-- 실습 프로젝트: `unity/MMORPG-Part3` (생성 예정) · Unity 6.7 LTS (`6000.7.0f1`), 3D Built-In Render Pipeline
+- 실습 프로젝트: [`unity/MMORPG-Part3`](unity/MMORPG-Part3) · Unity 6.7 LTS (`6000.7.0f1`), 3D Built-In Render Pipeline
 
 | # | 섹션 | 실습 코드 | 정리 글 |
 |---|---|---|---|
-| 1 | 개론 (환경 설정) | ⬜ | ⬜ |
+| 1 | 개론 (환경 설정) | ✅ [HelloUnity.cs](unity/MMORPG-Part3/Assets/Scripts/HelloUnity.cs) | ✅ [1편](https://jiny798.github.io/posts/unity-basics-01-setup/) |
 | 2 | 유니티 기초 (Component, Singleton) | ⬜ | ⬜ |
 | 3 | Transform | ⬜ | ⬜ |
 | 4 | Prefab | ⬜ | ⬜ |
