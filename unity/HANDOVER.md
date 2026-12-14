@@ -1,0 +1,190 @@
+# 유니티 블로그 연재 인수인계
+
+이 문서만 읽으면 다른 Claude 계정에서도 "유니티 기초" 연재를 다음 편부터 이어서 쓸 수 있게 정리했어요. 저장소 공통 규칙은 [../CLAUDE.md](../CLAUDE.md)에 있어요.
+
+## 1. 지금 상태 (2026-12-14 기준)
+
+- **강의**: 인프런 "[C#과 유니티로 만드는 MMORPG 게임 개발 시리즈] Part3: 유니티 엔진" (Rookiss), courseId `324817`
+- **진도**: README의 Unity 진도표 14단원 중 **1단원(개론, 환경 설정) 완료**
+  - 블로그 1편: https://jiny798.github.io/posts/unity-basics-01-setup/
+  - 원고: `jiny798.github.io/_posts/2026-12-14-unity-basics-01-setup.md`
+  - 실습 코드: `unity/MMORPG-Part3/Assets/Scripts/HelloUnity.cs`
+- **다음 할 일**: 2단원 "유니티 기초 (Component, Singleton)" → 블로그 2편
+
+### 1편에서 다음 편들에 넘긴 약속
+
+글 안에서 "나중에 다룰게요"라고 한 내용이에요. 해당 편에서 꼭 챙겨요.
+
+| 약속 | 다룰 곳 |
+|---|---|
+| 게임 오브젝트와 컴포넌트의 관계를 깊이 살펴보기, 여러 곳에서 쓰는 **매니저**를 코드로 만들기 | 2편 |
+| 도메인 리로드를 건너뛰는 설정 때문에 `static` 값이 플레이 사이에 남는 문제를 **싱글톤** 만들 때 다시 설명 | 2편 |
+| Input Manager(예전 방식)와 Input System 패키지(새 방식) 비교 | 입력을 다루는 편 |
+
+## 2. 연재 방식 ("우리만의 방식")
+
+사용자와 정한 방식이에요.
+
+1. **Claude가 편마다 초안을 써요.** 사용자가 읽고 확인해요.
+2. **설치된 최신 버전(Unity 6.7 LTS) 화면과 동작이 기준**이에요. 강의 영상은 예전 버전이라 메뉴, 화면, 기본값이 다를 수 있어요. 다른 곳은 `> **버전 차이: ...**` 상자(`{: .prompt-warning }`)로 짚어 줘요.
+3. **강의에 없어도 알면 좋은 내용을 적극적으로 더해요.** 단축키, 자주 하는 실수, Git 관리, 설정 위치, 실무 습관 같은 것들이에요.
+4. 강의 내용은 무엇을 다룰지 정하는 데만 참고하고, **설명과 예제 흐름은 직접 새로 써요.** 강의 화면이나 문장을 옮기지 않아요.
+5. **모든 화면은 사용자 PC의 Unity에서 직접 찍은 것**만 써요. 출력도 실제로 실행해서 나온 것만 써요.
+6. 기능을 배울 때마다 "에디터에서 손으로 하는 법"과 "코드로 하는 법"을 같이 보여 주고, 반복해서 쓸 만한 것은 매니저 코드로 정리해 가요. 마지막에는 그 코드로 작은 RPG를 만들어요. (1편 "이 연재는 이렇게 진행해요"에 적은 약속)
+
+### 강의 범위 확인하기
+
+- 인프런 MCP가 연결되어 있으면 `get_curriculum`(courseId `324817`)으로 단원 목록을, `get_lecture_content`로 수업 요약을 볼 수 있어요. 요약은 **무엇을 다루는지 확인하는 용도**로만 써요.
+- MCP가 없으면 사용자에게 이번 단원에서 다룰 범위를 물어봐요.
+
+## 3. 환경
+
+| 항목 | 값 |
+|---|---|
+| OS | Windows 11 Pro (PowerShell 5.1, Git Bash) |
+| Unity Hub | 4.0.3 (`winget install --id Unity.UnityHub --exact`, MSIX 앱) |
+| Unity 에디터 | 6.7 LTS `6000.7.0f1`, `C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe` |
+| 에디터 모듈 | Windows(기본), WebGL, 문서 (합쳐서 약 15.7GB) |
+| 코드 편집기 | Visual Studio 2026 Professional |
+| 그 밖의 도구 | Python 3.11 + Pillow, Node 25, gh CLI |
+| 없는 것 | Ruby/Jekyll (블로그를 로컬에서 빌드할 수 없어요 → 6장 참고) |
+
+- **Hub 4에는 명령줄(headless) 설치 기능이 없어요.** 에디터나 모듈 설치는 사용자에게 Hub 화면에서 해 달라고 부탁해요.
+- 에디터는 명령줄 실행은 돼요. 예: `Unity.exe -batchmode -quit -projectPath <경로> -executeMethod <클래스.메서드>`
+
+## 4. 실습 프로젝트 `unity/MMORPG-Part3`
+
+- `Unity.exe -batchmode -createProject`로 만든 **빈 Built-In 렌더 파이프라인 프로젝트**예요. (글에서는 독자가 Hub의 빌트인 3D 템플릿으로 만든다고 안내했어요.)
+- 패키지: 기본 모듈 + `com.unity.ide.rider`, `com.unity.ide.visualstudio`뿐이에요. **UI 단원 전에 `com.unity.ugui`를 추가**해야 해요. 템플릿으로 만든 독자 프로젝트에는 패키지가 더 많을 수 있어요.
+- 입력: `activeInputHandler: 0` (Input Manager). 에디터 아래쪽에 Input Manager가 앞으로 없어진다는 노란 안내가 떠요.
+- 플레이 모드: `EditorSettings.asset`의 `m_EnterPlayModeOptionsEnabled: 1`, `m_EnterPlayModeOptions: 1`
+  → 에디터 화면에서는 **Edit → Project Settings → Editor → Enter Play Mode Settings → When entering Play Mode = Reload Scene only**
+  → 도메인 리로드를 건너뛰므로 **`static` 값이 플레이를 다시 시작해도 남아요.** 싱글톤 편에서 꼭 다뤄요.
+- 씬: `Assets/Scenes/SampleScene.unity` (Main Camera, Directional Light, `HelloObject` + `HelloUnity` 컴포넌트)
+- `Library`, `Temp`, `Logs`, `UserSettings`, `.sln`, `.csproj`는 `unity/.gitignore`로 빠져요.
+
+## 5. 한 편을 만드는 순서
+
+1. **범위 정하기**: 진도표의 다음 단원 + 앞 편에서 넘긴 약속(1장)을 확인하고, 글의 목차와 찍을 화면 목록을 정해요.
+2. **실습**: 프로젝트에 코드와 씬을 실제로 만들어요. 코드는 `Assets/Scripts` 아래에 둬요.
+3. **화면 캡처**: 5-1의 자동 캡처로 찍어요.
+4. **이미지 가공**: 5-2의 규칙대로 가리고, 자르고, 번호를 붙여요.
+5. **글 쓰기**: 6장의 형식대로 써요.
+6. **사실 확인**: 메뉴 이름, 버튼 이름, 설정값은 5-3의 방법으로 실제 파일에서 확인해요. 확인 못 한 건 단정하지 않아요.
+7. **검사**: 6-3의 검사를 해요.
+8. **올리기**: Study 커밋(코드 + README 진도표) → 블로그 커밋 → 사용자 확인 후 푸시 → 배포 성공과 실제 페이지 확인.
+9. 이 문서의 1장(지금 상태, 약속 목록)을 갱신해요.
+
+### 5-1. 화면 캡처 (컴퓨터 사용 기능 없이)
+
+이 세션에서는 "컴퓨터 사용(computer use)"을 쓸 수 없어서, **에디터 스크립트로 에디터를 조작하고 PowerShell로 창을 찍는 방식**을 만들었어요. 도구는 `unity/tools/book-capture/`에 있어요.
+
+| 파일 | 역할 |
+|---|---|
+| `BookTour.cs` | 에디터 안에서 단계별로 조작하고 캡처를 요청하는 상태 머신 (1편 실제 버전) |
+| `capture-on-request.ps1` | `<이름>.req`가 생기면 Unity 창을 `<이름>.png`로 찍는 감시 스크립트 |
+| `ch01_images.py` | 1편 이미지 가공 예시 (가리기, 흔적 지우기, 번호 상자, 잘라 붙이기, webp 저장) |
+
+순서:
+
+1. `BookTour.cs`를 `unity/MMORPG-Part3/Assets/Editor/BookCapture/BookTour.cs`로 복사하고, `Dir`(예: `F:\study\captures\ch02`)과 `Run()`의 단계를 이번 편에 맞게 고쳐요.
+2. 에디터가 이 프로젝트를 열고 있으면 먼저 닫아요. (프로젝트는 한 에디터만 열 수 있어요.) 닫을 때는 내가 띄운 프로세스만, `CloseMainWindow()`로 정상 종료해요.
+3. Study 폴더에서 감시 스크립트를 **백그라운드로** 띄워요.
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File unity/tools/book-capture/capture-on-request.ps1 -Dir F:\study\captures\ch02 -Seconds 900 -Width 1600 -Height 900
+   ```
+4. 에디터를 실행해요.
+   ```powershell
+   Start-Process "C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe" -ArgumentList '-projectPath','"F:\study\Study\unity\MMORPG-Part3"','-executeMethod','BookTour.Begin'
+   ```
+5. `Dir/tour.finished`가 생길 때까지 기다려요. 진행 상황은 `Dir/tour.log`에 쌓여요.
+6. 찍힌 `.png`를 직접 열어 보고, 원하는 장면이 아니면 해당 단계만 다시 찍는 메서드(`BeginScriptShots`처럼)를 만들어 다시 실행해요.
+7. 끝나면 에디터를 닫고 **`Assets/Editor/BookCapture` 폴더와 `.meta`(그리고 비면 `Assets/Editor`, `Assets/Editor.meta`)를 지워요.** 이걸 지우지 않고 커밋하면 안 돼요.
+
+1편에서 겪은 점:
+
+- `EditorUtility.LoadWindowLayout`을 부르면 창이 최대화돼요. 그 뒤 캡처는 1934x1039였어요.
+- 스크립트 파일을 바꾸면 컴파일과 도메인 리로드가 일어나서 **선택(Selection)이 풀려요.** 파일 변경 → 10초 대기 → 선택 → 캡처 순서로 해요.
+- `Undo.AddComponent` 3초 뒤 캡처에서는 Inspector가 새 컴포넌트를 아직 그리지 않았어요. 결국 에디터를 다시 열어 그 오브젝트를 선택한 상태(`04-script-template.png`)로 찍은 화면을 썼어요.
+- 원본 캡처는 저장소 밖(`F:\study\captures\chNN`)에 두고 **커밋하지 않아요.** 가리기 전의 계정 표시가 들어 있어요.
+- Hub 화면은 같은 PrintWindow 방식으로 Hub 창을 찍었어요. 설치 화면, 새 프로젝트 화면처럼 사람이 눌러야 하는 장면은 사용자에게 스크린샷을 부탁하는 게 빨라요.
+- 컴퓨터 사용 기능이 켜진 세션이라면 그걸로 메뉴를 열어 둔 장면도 찍을 수 있어요.
+
+### 5-2. 이미지 규칙
+
+- **계정 표시 가리기 (필수)**
+  - 에디터 툴바 왼쪽의 계정 버튼 이니셜: 창 크기와 상관없이 `(111, 59)~(133, 79)` 영역을 `(150, 62)`의 배경색으로 채웠어요 (`mask_account`).
+  - Hub 오른쪽 위 프로필 사진: 배경색 `(19, 19, 19)`로 채우고 회색 원을 그렸어요.
+- **캡처 도구 흔적 지우기**: Project 창에 `Assets/Editor` 폴더가 보이면 그 줄을 지우고 아래 줄을 당기거나(`remove_editor_folder`), Project 창이 안 나오게 잘라요.
+- **번호 상자**: 주황색 `(255, 140, 0)` 둥근 테두리 + 흰 테두리의 번호 원. 번호는 창 이름이나 글자를 가리지 않게 상자 오른쪽 아래(`br`)나 바깥(`right`, `left`, `below`)에 둬요. 글에서 번호 순서대로 설명해요.
+- 필요한 부분만 잘라 쓰고, 떨어진 창 두 개는 `hstack`으로 나란히 붙여요. 저장 전/후처럼 비교할 땐 두 패널로 만들어요.
+- 저장: `jiny798.github.io/assets/img/posts/unity-basics/N-NN-이름.webp` (quality 90). 큰 전체 화면은 0.85배로 줄였어요.
+- 가공 결과는 png로도 저장해서 **직접 열어 확인**해요. 번호가 글자를 가리는지, 가린 곳이 어색한지 봐요.
+
+### 5-3. 사실 확인 방법
+
+메뉴나 버튼 이름을 기억으로 쓰지 말고 실제 파일에서 찾아요. 1편에서 이렇게 확인했어요.
+
+- **에디터 UI 문자열**: `...\Editor\Data\Managed\UnityEngine\UnityEditor.CoreModule.dll` 안에서 UTF-16으로 찾아요.
+  ```python
+  from pathlib import Path
+  root = Path(r"C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Data\Managed\UnityEngine")
+  for key in ["Reload Scene only", "Clear on Play"]:
+      hit = [f.name for f in root.glob("*.dll") if key.encode("utf-16-le") in f.read_bytes()]
+      print(key, hit)
+  ```
+- **패키지 UI 문자열**: `unity/MMORPG-Part3/Library/PackageCache/<패키지>/` 소스에서 찾아요. (예: Visual Studio 패키지의 `Regenerate project files`)
+- **스크립트 템플릿**: `...\Editor\Data\Resources\ScriptTemplates\` (1편의 `MonoBehaviour Script` 기본 코드가 여기 있어요)
+- **Hub 한국어 화면 문구**: `C:\Program Files\WindowsApps\UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm\app\assets\i18n\ko_kr\*.json` (영어는 `en\`). 폴더 권한 때문에 `cd`는 안 되지만 Python으로 파일을 읽을 수는 있어요.
+- **프로젝트 설정값**: `unity/MMORPG-Part3/ProjectSettings/*.asset`
+
+## 6. 블로그 글 형식
+
+블로그 공통 규칙은 블로그 저장소의 `_tools/ml-blog/HANDOVER.md`에 있어요(머신러닝 연재용으로 만든 문서지만 글쓰기 규칙과 검사 방법은 같아요). **1편 원고를 견본으로 삼아요.**
+
+### 6-1. 파일과 머리말
+
+- 파일: `_posts/YYYY-MM-DD-unity-basics-NN-<영문-슬러그>.md` → 주소 `/posts/unity-basics-NN-<슬러그>/`
+- 머리말 예시
+  ```yaml
+  title: "[유니티 기초 2편] 주제, 부제"
+  date: 2026-12-20 15:00:00 +0900   # 푸시 시각보다 이르게 (미래 날짜면 빌드에서 빠져요)
+  categories: [게임 개발, 유니티 기초]
+  tags: [유니티, Unity6, ...]
+  description: 한두 문장 요약
+  ```
+
+### 6-2. 글 구조 (1편 기준)
+
+1. `> **이 글에서 배우는 것**` 상자 + `{: .prompt-info }`
+2. `## 시작하기 전에`: (1편만) 연재 방식, 준비물, **실습 환경 표**, 이번 편에서 할 일 목록
+3. `## 파트 N. 제목` + `### N-n. 소제목`
+4. 상자 종류
+   - `{: .prompt-tip }`: 더 알면 좋은 팁 (우리만의 추가 내용)
+   - `{: .prompt-warning }`: `**버전 차이: ...**`, 헷갈리는 점
+   - `{: .prompt-danger }`: 자주 하는 실수, 잃어버리기 쉬운 작업
+5. 코드 상자 아래에 `{: file="Assets/Scripts/이름.cs" }`. 바뀌기 전 코드는 `{: file="... (처음 만들었을 때)" }`처럼 구분해요.
+6. 그림 바로 아래 줄에 `_캡션_`. 캡션에서 그림의 번호를 `(1)`, `(2)`처럼 불러요.
+7. `## 직접 해 보기`: 코드 하나 + `> **더 해 볼 것**` 팁 상자
+8. `## 마무리`: `### 핵심 요약`, (있으면) `### 자주 쓰는 단축키`, `### 헷갈리기 쉬운 포인트`, `### 실습 코드` (Study 링크), 다음 편 예고 한 단락
+
+### 6-3. 검사
+
+- **코드 한 줄 74칸 이하** (한글은 2칸). 긴 주석은 줄을 나눠요.
+- 금지 문구가 없는지: `이 책`, `책에서`, `강의에서`, `영상에서`
+- 그림 경로가 모두 실제 파일인지, 내부 링크가 `/`로 시작하는지
+- 굵게 표시 뒤에 바로 조사가 붙는 `**용어(설명)**을` 형태는 이 블로그(kramdown)에서 잘 보여요.
+- Ruby가 없어서 `jekyll build`와 htmlproofer를 로컬에서 못 돌려요. 대신
+  - `unity/tools/blog-preview/`로 간이 미리보기를 띄워 그림과 순서를 확인하고
+  - 푸시 뒤 Actions의 **Build and Deploy**(htmlproofer 포함) 성공을 확인해요.
+  ```powershell
+  gh run list --repo jiny798/jiny798.github.io --limit 1
+  gh run watch <run-id> --repo jiny798/jiny798.github.io --exit-status
+  ```
+- 배포 뒤 실제 글 주소와 그림 주소가 200으로 열리는지 확인해요.
+
+## 7. 커밋
+
+- **Study**: 실습 코드, 씬, `.meta`, `ProjectSettings`, `Packages` + README 진도표. 커밋 전에 `git status`로 캡처 도구나 `Library`가 섞이지 않았는지 봐요.
+- **블로그**: 글 1개 + 그 편의 이미지. 메시지 예: `유니티 기초 2편 ... 글 추가`
+- Study를 먼저 올려요. 글의 "실습 코드" 링크가 Study 폴더를 가리켜서, 순서가 바뀌면 잠깐 404가 나요.
