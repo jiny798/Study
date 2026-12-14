@@ -47,7 +47,7 @@
 | 에디터 모듈 | Windows(기본), WebGL, 문서 (합쳐서 약 15.7GB) |
 | 코드 편집기 | Visual Studio 2026 Professional |
 | 그 밖의 도구 | Python 3.11 + Pillow, Node 25, gh CLI |
-| 없는 것 | Ruby/Jekyll (블로그를 로컬에서 빌드할 수 없어요 → 6장 참고) |
+| 블로그 미리보기 | Windows에 Ruby는 없고, **Docker Desktop**의 `ruby:3.4` 컨테이너로 Jekyll을 돌려요 (6-3 참고) |
 
 - **Hub 4에는 명령줄(headless) 설치 기능이 없어요.** 에디터나 모듈 설치는 사용자에게 Hub 화면에서 해 달라고 부탁해요.
 - 에디터는 명령줄 실행은 돼요. 예: `Unity.exe -batchmode -quit -projectPath <경로> -executeMethod <클래스.메서드>`
@@ -72,7 +72,7 @@
 5. **글 쓰기**: 6장의 형식대로 써요.
 6. **사실 확인**: 메뉴 이름, 버튼 이름, 설정값은 5-3의 방법으로 실제 파일에서 확인해요. 확인 못 한 건 단정하지 않아요.
 7. **검사**: 6-3의 검사를 해요.
-8. **올리기**: Study 커밋(코드 + README 진도표) → 블로그 커밋 → 사용자 확인 후 푸시 → 배포 성공과 실제 페이지 확인.
+8. **올리기**: Study 커밋(코드 + README 진도표) → 블로그 커밋(글 + 이미지 + **블로그 README의 연재 표에 새 글 한 줄**) → 사용자 확인 후 푸시 → 배포 성공과 실제 페이지 확인.
 9. 이 문서의 1장(지금 상태, 약속 목록)을 갱신해요.
 
 ### 5-1. 화면 캡처 (컴퓨터 사용 기능 없이)
@@ -168,15 +168,28 @@
 7. `## 직접 해 보기`: 코드 하나 + `> **더 해 볼 것**` 팁 상자
 8. `## 마무리`: `### 핵심 요약`, (있으면) `### 자주 쓰는 단축키`, `### 헷갈리기 쉬운 포인트`, `### 실습 코드` (Study 링크), 다음 편 예고 한 단락
 
+### 6-2-1. 홈과 연재 탭
+
+- 홈의 연재 카드와 **연재** 탭 목차는 블로그 저장소의 `_data/series.yml`과 글의 `categories`로 자동으로 만들어져요. 유니티 글은 `categories: [게임 개발, 유니티 기초]`를 꼭 지켜요.
+- 제목은 `[유니티 기초 N편] 주제, 부제` 형식을 지켜요. 연재 탭이 `N편` 부분을 떼어 번호로 보여 줘요. 제목에 `보충`이 들어가면 보충 글로 따로 모여요.
+- 화면 구성(홈, 연재 탭, 소개, 스타일)을 바꾼 파일 목록은 블로그 README의 "사이트 구성"에 있어요.
+
 ### 6-3. 검사
 
 - **코드 한 줄 74칸 이하** (한글은 2칸). 긴 주석은 줄을 나눠요.
 - 금지 문구가 없는지: `이 책`, `책에서`, `강의에서`, `영상에서`
 - 그림 경로가 모두 실제 파일인지, 내부 링크가 `/`로 시작하는지
 - 굵게 표시 뒤에 바로 조사가 붙는 `**용어(설명)**을` 형태는 이 블로그(kramdown)에서 잘 보여요.
-- Ruby가 없어서 `jekyll build`와 htmlproofer를 로컬에서 못 돌려요. 대신
-  - `unity/tools/blog-preview/`로 간이 미리보기를 띄워 그림과 순서를 확인하고
-  - 푸시 뒤 Actions의 **Build and Deploy**(htmlproofer 포함) 성공을 확인해요.
+- **실제 테마로 미리보기**: Docker Desktop을 켜고 블로그 저장소에서 아래처럼 띄운 뒤 http://localhost:4000 을 열어요. (Git Bash에서는 `MSYS_NO_PATHCONV=1`을 먼저 설정해요.)
+  ```powershell
+  docker run -d --name blog-dev -p 127.0.0.1:4000:4000 -v chirpy-bundle:/usr/local/bundle -v "F:/study/jiny798.github.io:/srv/jekyll" -w /srv/jekyll ruby:3.4 bash -c "bundle install && bundle exec jekyll serve --host 0.0.0.0 --force_polling"
+  ```
+- **CI와 같은 검사**를 푸시 전에 돌려요. 마지막에 `HTML-Proofer finished successfully`가 나와야 해요.
+  ```powershell
+  docker exec -e JEKYLL_ENV=production -e LANG=C.UTF-8 -e LC_ALL=C.UTF-8 blog-dev bash -c 'bundle exec jekyll b -d /tmp/site && bundle exec htmlproofer /tmp/site --disable-external --ignore-urls "/^http:\/\/127.0.0.1/,/^http:\/\/0.0.0.0/,/^http:\/\/localhost/"'
+  ```
+- Docker를 쓸 수 없으면 `unity/tools/blog-preview/`로 간이 미리보기(그림, 순서 확인용)를 띄워요.
+- 푸시 뒤 Actions의 **Build and Deploy**(htmlproofer 포함) 성공을 확인해요.
   ```powershell
   gh run list --repo jiny798/jiny798.github.io --limit 1
   gh run watch <run-id> --repo jiny798/jiny798.github.io --exit-status
