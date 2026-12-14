@@ -47,6 +47,6 @@
 
 | 주제 | 안내 문서 | 상태 |
 |---|---|---|
-| Unity (MMORPG Part3) 블로그 연재 "유니티 기초" | [unity/HANDOVER.md](unity/HANDOVER.md) | 1편 완료, 2편 차례 |
+| Unity (MMORPG Part3) 블로그 연재 "유니티 기초" | [unity/HANDOVER.md](unity/HANDOVER.md) | 2편 완료, 3편(Transform) 차례 |
 
 작업을 시작하기 전에 해당 주제의 안내 문서를 끝까지 읽어요.

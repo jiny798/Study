@@ -5,21 +5,24 @@
 ## 1. 지금 상태 (2026-12-14 기준)
 
 - **강의**: 인프런 "[C#과 유니티로 만드는 MMORPG 게임 개발 시리즈] Part3: 유니티 엔진" (Rookiss), courseId `324817`
-- **진도**: README의 Unity 진도표 14단원 중 **1단원(개론, 환경 설정) 완료**
-  - 블로그 1편: https://jiny798.github.io/posts/unity-basics-01-setup/
-  - 원고: `jiny798.github.io/_posts/2026-12-14-unity-basics-01-setup.md`
-  - 실습 코드: `unity/MMORPG-Part3/Assets/Scripts/HelloUnity.cs`
-- **다음 할 일**: 2단원 "유니티 기초 (Component, Singleton)" → 블로그 2편
+- **진도**: README의 Unity 진도표 14단원 중 **2단원(유니티 기초: Component, Singleton)까지 완료**
+  - 블로그 1편: https://jiny798.github.io/posts/unity-basics-01-setup/ (원고 `_posts/2026-12-14-unity-basics-01-setup.md`)
+  - 블로그 2편: https://jiny798.github.io/posts/unity-basics-02-component-manager/ (원고 `_posts/2026-12-14-unity-basics-02-component-manager.md`)
+  - 실습 코드: `Assets/Scripts/HelloUnity.cs`(1편), `Rotator.cs`, `Managers/Managers.cs`, `Practice/*`(2편)
+- **다음 할 일**: 3단원 "Transform" (플레이어 설정, Position, Vector3, Rotation, Input Manager) → 블로그 3편
 
-### 1편에서 다음 편들에 넘긴 약속
+### 앞 편에서 다음 편들에 넘긴 약속
 
-글 안에서 "나중에 다룰게요"라고 한 내용이에요. 해당 편에서 꼭 챙겨요.
+글 안에서 "나중에 다룰게요"라고 한 내용이에요. 해당 편에서 꼭 챙겨요. (1편의 "컴포넌트, 매니저, static" 약속은 2편에서 지켰어요.)
 
-| 약속 | 다룰 곳 |
-|---|---|
-| 게임 오브젝트와 컴포넌트의 관계를 깊이 살펴보기, 여러 곳에서 쓰는 **매니저**를 코드로 만들기 | 2편 |
-| 도메인 리로드를 건너뛰는 설정 때문에 `static` 값이 플레이 사이에 남는 문제를 **싱글톤** 만들 때 다시 설명 | 2편 |
-| Input Manager(예전 방식)와 Input System 패키지(새 방식) 비교 | 입력을 다루는 편 |
+| 약속 | 어디서 한 말 | 다룰 곳 |
+|---|---|---|
+| Transform(위치, 회전)을 자세히, 키보드로 움직이기 | 2편 1-2, 마무리 | 3편 (Transform) |
+| Input Manager(예전 방식)와 Input System 패키지(새 방식) 비교 | 1편, 2편 마무리 | 3편 (Input Manager 수업) |
+| 세부 매니저(입력, 리소스 등)는 **일반 C# 클래스**로 만들고 `Managers`가 대신 불러 주는 구조 | 2편 2-2 | 3편 Input Manager부터 |
+| `Managers`에 `static` 값이 늘면 `ResetStatics()`에서 같이 비우기 | 2편 4-2 | 매니저를 늘릴 때마다 |
+| 씬을 바꾸는 방법, `DontDestroyOnLoad`와 매니저 중복 검사(`Awake`)가 실제로 쓰이는 장면 | 2편 3-3, 3-4 | Scene 단원 |
+| Box Collider와 충돌 | 2편 1-2 | Collision 단원 |
 
 ## 2. 연재 방식 ("우리만의 방식")
 
@@ -60,7 +63,13 @@
 - 플레이 모드: `EditorSettings.asset`의 `m_EnterPlayModeOptionsEnabled: 1`, `m_EnterPlayModeOptions: 1`
   → 에디터 화면에서는 **Edit → Project Settings → Editor → Enter Play Mode Settings → When entering Play Mode = Reload Scene only**
   → 도메인 리로드를 건너뛰므로 **`static` 값이 플레이를 다시 시작해도 남아요.** 싱글톤 편에서 꼭 다뤄요.
-- 씬: `Assets/Scenes/SampleScene.unity` (Main Camera, Directional Light, `HelloObject` + `HelloUnity` 컴포넌트)
+- 씬: `Assets/Scenes/SampleScene.unity`
+  - Main Camera, Directional Light
+  - `HelloObject`: `HelloUnity`, `ManagersTest` (2편)
+  - `MyCube`: 빈 게임 오브젝트에 Mesh Filter(Cube), Mesh Renderer(Default-Material), Box Collider, `Rotator`를 붙인 것. Position `(1.2, 0, -6)`
+  - `@Managers`: `Managers` (싱글톤, `DontDestroyOnLoad`, `ResetStatics`)
+- 스크립트 폴더: `Scripts/`(재사용 컴포넌트), `Scripts/Managers/`(매니저), `Scripts/Practice/`(글의 실험용. 씬에는 `ManagersTest`만 붙어 있어요)
+- Console의 **Clear on Play**가 켜져 있어요. 플레이를 시작할 때마다 Console이 비워져서, 플레이 여러 번의 출력을 모아야 하면 아래 "출력 모으기"처럼 로그 파일을 봐요.
 - `Library`, `Temp`, `Logs`, `UserSettings`, `.sln`, `.csproj`는 `unity/.gitignore`로 빠져요.
 
 ## 5. 한 편을 만드는 순서
@@ -81,27 +90,44 @@
 
 | 파일 | 역할 |
 |---|---|
-| `BookTour.cs` | 에디터 안에서 단계별로 조작하고 캡처를 요청하는 상태 머신 (1편 실제 버전) |
+| `ch02/BookTour.cs` + `ch02/package.json` + `ch02/BookTour.Editor.asmdef` | **2편부터 쓰는 방식.** 임시 로컬 패키지로 넣는 상태 머신 (아래 순서) |
+| `BookTour.cs` | 1편 버전 (`Assets/Editor`에 넣는 방식, 참고용) |
 | `capture-on-request.ps1` | `<이름>.req`가 생기면 Unity 창을 `<이름>.png`로 찍는 감시 스크립트 |
-| `ch01_images.py` | 1편 이미지 가공 예시 (가리기, 흔적 지우기, 번호 상자, 잘라 붙이기, webp 저장) |
+| `ch01_images.py`, `ch02_images.py` | 편별 이미지 가공 (가리기, 번호 상자, 잘라 붙이기, 두 패널 비교, webp 저장) |
 
-순서:
+순서 (2편 방식):
 
-1. `BookTour.cs`를 `unity/MMORPG-Part3/Assets/Editor/BookCapture/BookTour.cs`로 복사하고, `Dir`(예: `F:\study\captures\ch02`)과 `Run()`의 단계를 이번 편에 맞게 고쳐요.
-2. 에디터가 이 프로젝트를 열고 있으면 먼저 닫아요. (프로젝트는 한 에디터만 열 수 있어요.) 닫을 때는 내가 띄운 프로세스만, `CloseMainWindow()`로 정상 종료해요.
-3. Study 폴더에서 감시 스크립트를 **백그라운드로** 띄워요.
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File unity/tools/book-capture/capture-on-request.ps1 -Dir F:\study\captures\ch02 -Seconds 900 -Width 1600 -Height 900
+1. 실습 코드의 **버전별 원본**을 저장소 밖 `F:\study\captures\chNN\src\`에 만들어 둬요. (예: `Managers_v1.cs`, `Managers.cs`) `BookTour`가 단계마다 `Assets/...`로 복사해 넣고 `AssetDatabase.Refresh()`로 컴파일시켜요.
+2. `ch02/BookTour.cs`를 복사해서 `Dir`, `Src`, 파일 경로 상수와 `Run()`의 단계를 이번 편에 맞게 고쳐요. 세 파일을 프로젝트에 이렇게 넣어요.
+   ```text
+   MMORPG-Part3/Packages/com.study.booktour/package.json
+   MMORPG-Part3/Packages/com.study.booktour/Editor/BookTour.cs
+   MMORPG-Part3/Packages/com.study.booktour/Editor/BookTour.Editor.asmdef
    ```
-4. 에디터를 실행해요.
+   임베디드 패키지라서 Project 창의 `Assets` 아래에 캡처 도구가 보이지 않아요 (1편처럼 그림에서 지울 필요가 없어요).
+3. 시작 신호 파일 `Dir/tour.start`를 만들어요. `BookTour`의 static 생성자가 이 파일을 보면 지우고 바로 시작해요. (`-executeMethod`는 쓰지 않아요.)
+4. 에디터가 이 프로젝트를 열고 있으면 먼저 닫아요. 닫을 때는 내가 띄운 프로세스만, `CloseMainWindow()`로 정상 종료해요.
+5. Study 폴더에서 감시 스크립트를 **백그라운드로** 띄워요. `-Width 0`이면 창 크기를 건드리지 않아요 (첫 단계의 `LoadWindowLayout`이 창을 최대화해서 1934x1039가 돼요).
    ```powershell
-   Start-Process "C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe" -ArgumentList '-projectPath','"F:\study\Study\unity\MMORPG-Part3"','-executeMethod','BookTour.Begin'
+   powershell -NoProfile -ExecutionPolicy Bypass -File unity/tools/book-capture/capture-on-request.ps1 -Dir F:\study\captures\ch03 -Seconds 2400 -Width 0
    ```
-5. `Dir/tour.finished`가 생길 때까지 기다려요. 진행 상황은 `Dir/tour.log`에 쌓여요.
-6. 찍힌 `.png`를 직접 열어 보고, 원하는 장면이 아니면 해당 단계만 다시 찍는 메서드(`BeginScriptShots`처럼)를 만들어 다시 실행해요.
-7. 끝나면 에디터를 닫고 **`Assets/Editor/BookCapture` 폴더와 `.meta`(그리고 비면 `Assets/Editor`, `Assets/Editor.meta`)를 지워요.** 이걸 지우지 않고 커밋하면 안 돼요.
+6. 에디터를 실행해요.
+   ```powershell
+   Start-Process "C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe" -ArgumentList '-projectPath','"F:\study\Study\unity\MMORPG-Part3"' -PassThru
+   ```
+7. `Dir/tour.finished`가 생길 때까지 기다려요. 진행 상황은 `Dir/tour.log`에 쌓여요. 2편은 80단계, 약 5분 걸렸어요.
+8. 찍힌 `.png`를 직접 열어 확인해요.
+9. 끝나면 에디터를 닫고 **`Packages/com.study.booktour` 폴더를 지우고 `git checkout -- Packages/packages-lock.json`으로 되돌려요.** 커밋 전에 `git status`로 꼭 확인해요.
 
-1편에서 겪은 점:
+### 출력 모으기
+
+글의 출력 상자에는 **실제로 찍힌 줄만** 써요. Console 화면은 폭이 좁고 Clear on Play 때문에 지워지니까, 프로젝트의 로그 파일에서 가져와요.
+
+- 위치: `unity/MMORPG-Part3/Logs/Editor.log` (`%LOCALAPPDATA%\Unity\Editor\Editor.log`가 아니라 프로젝트 안에 쌓였어요)
+- 예: `grep -n -A1 "Find로\|플레이 " Logs/Editor.log`
+- 예외는 로그 파일에 `at 클래스.함수 () [0x...] in 전체경로:줄` 형식으로 남아요. 글에는 Console 형식 `클래스.함수 () (at Assets/...:줄)`로 옮겨요 (줄 번호는 로그에서 확인).
+
+1편, 2편에서 겪은 점:
 
 - `EditorUtility.LoadWindowLayout`을 부르면 창이 최대화돼요. 그 뒤 캡처는 1934x1039였어요.
 - 스크립트 파일을 바꾸면 컴파일과 도메인 리로드가 일어나서 **선택(Selection)이 풀려요.** 파일 변경 → 10초 대기 → 선택 → 캡처 순서로 해요.
@@ -109,13 +135,18 @@
 - 원본 캡처는 저장소 밖(`F:\study\captures\chNN`)에 두고 **커밋하지 않아요.** 가리기 전의 계정 표시가 들어 있어요.
 - Hub 화면은 같은 PrintWindow 방식으로 Hub 창을 찍었어요. 설치 화면, 새 프로젝트 화면처럼 사람이 눌러야 하는 장면은 사용자에게 스크린샷을 부탁하는 게 빨라요.
 - 컴퓨터 사용 기능이 켜진 세션이라면 그걸로 메뉴를 열어 둔 장면도 찍을 수 있어요.
+- (2편) 에디터가 처음 뜨면서 도메인 리로드가 두 번 일어나 `EditorApplication.delayCall`로 미뤄 둔 시작이 사라졌어요. 그래서 static 생성자에서 **바로** `SessionState`에 단계를 적고 시작해요.
+- (2편) 에디터가 떠 있는 상태에서 패키지 파일을 고치면, Unity 창이 포커스를 받아야 다시 불러와요. `(New-Object -ComObject WScript.Shell).AppActivate(<pid>)`로 창을 앞으로 가져오면 돼요.
+- (2편) 코드로 `Undo.AddComponent<MeshRenderer>()`를 하면 머티리얼 칸이 비어(분홍색) 있어요. 글감이 됐어요.
+- (2편) 플레이 중 Hierarchy를 찍을 때 `EditorGUIUtility.PingObject`로 대상 줄을 펼치면, 그 줄이 노랗게 강조된 채로 찍혀요. 선택 표시처럼 보여서 그대로 썼어요.
+- (2편) `Project Settings` 창을 Inspector 옆에 붙여 찍었더니 폭이 좁아 Editor 페이지의 Enter Play Mode Settings가 보이지 않았어요. 설정 화면이 필요하면 창을 넓게 띄워 따로 찍는 방법을 찾아야 해요.
 
 ### 5-2. 이미지 규칙
 
 - **계정 표시 가리기 (필수)**
   - 에디터 툴바 왼쪽의 계정 버튼 이니셜: 창 크기와 상관없이 `(111, 59)~(133, 79)` 영역을 `(150, 62)`의 배경색으로 채웠어요 (`mask_account`).
   - Hub 오른쪽 위 프로필 사진: 배경색 `(19, 19, 19)`로 채우고 회색 원을 그렸어요.
-- **캡처 도구 흔적 지우기**: Project 창에 `Assets/Editor` 폴더가 보이면 그 줄을 지우고 아래 줄을 당기거나(`remove_editor_folder`), Project 창이 안 나오게 잘라요.
+- **캡처 도구 흔적 지우기**: Project 창에 `Assets/Editor` 폴더가 보이면 그 줄을 지우고 아래 줄을 당기거나(`remove_editor_folder`), Project 창이 안 나오게 잘라요. (2편부터는 패키지 방식이라 필요 없어요.)
 - **번호 상자**: 주황색 `(255, 140, 0)` 둥근 테두리 + 흰 테두리의 번호 원. 번호는 창 이름이나 글자를 가리지 않게 상자 오른쪽 아래(`br`)나 바깥(`right`, `left`, `below`)에 둬요. 글에서 번호 순서대로 설명해요.
 - 필요한 부분만 잘라 쓰고, 떨어진 창 두 개는 `hstack`으로 나란히 붙여요. 저장 전/후처럼 비교할 땐 두 패널로 만들어요.
 - 저장: `jiny798.github.io/assets/img/posts/unity-basics/N-NN-이름.webp` (quality 90). 큰 전체 화면은 0.85배로 줄였어요.

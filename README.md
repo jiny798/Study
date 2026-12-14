@@ -16,7 +16,7 @@
 | # | 섹션 | 실습 코드 | 정리 글 |
 |---|---|---|---|
 | 1 | 개론 (환경 설정) | ✅ [HelloUnity.cs](unity/MMORPG-Part3/Assets/Scripts/HelloUnity.cs) | ✅ [1편](https://jiny798.github.io/posts/unity-basics-01-setup/) |
-| 2 | 유니티 기초 (Component, Singleton) | ⬜ | ⬜ |
+| 2 | 유니티 기초 (Component, Singleton) | ✅ [Managers.cs](unity/MMORPG-Part3/Assets/Scripts/Managers/Managers.cs), [Rotator.cs](unity/MMORPG-Part3/Assets/Scripts/Rotator.cs), [Practice](unity/MMORPG-Part3/Assets/Scripts/Practice) | ✅ [2편](https://jiny798.github.io/posts/unity-basics-02-component-manager/) |
 | 3 | Transform | ⬜ | ⬜ |
 | 4 | Prefab | ⬜ | ⬜ |
 | 5 | Collision | ⬜ | ⬜ |
