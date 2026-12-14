@@ -1,3 +1,39 @@
+# Study
+
+강의를 들으며 직접 작성한 실습 코드를 모아 두는 저장소입니다.
+개념 설명과 정리 글은 블로그 [jiny798.log](https://jiny798.github.io)에 올립니다.
+
+---
+
+## Unity
+
+<details open>
+  <summary> [C#과 유니티로 만드는 MMORPG 게임 개발 시리즈] Part3: 유니티 엔진 (Rookiss) </summary>
+
+- [강의 링크](https://www.inflearn.com/courses/lecture?courseId=324817&unitId=34889)
+- 실습 프로젝트: `unity/MMORPG-Part3` (생성 예정) · Unity 6.7 LTS (`6000.7.0f1`), 3D Built-In Render Pipeline
+
+| # | 섹션 | 실습 코드 | 정리 글 |
+|---|---|---|---|
+| 1 | 개론 (환경 설정) | ⬜ | ⬜ |
+| 2 | 유니티 기초 (Component, Singleton) | ⬜ | ⬜ |
+| 3 | Transform | ⬜ | ⬜ |
+| 4 | Prefab | ⬜ | ⬜ |
+| 5 | Collision | ⬜ | ⬜ |
+| 6 | Camera | ⬜ | ⬜ |
+| 7 | Animation | ⬜ | ⬜ |
+| 8 | UI | ⬜ | ⬜ |
+| 9 | Scene | ⬜ | ⬜ |
+| 10 | Sound | ⬜ | ⬜ |
+| 11 | Object Pooling | ⬜ | ⬜ |
+| 12 | Coroutine | ⬜ | ⬜ |
+| 13 | Data | ⬜ | ⬜ |
+| 14 | 미니 RPG | ⬜ | ⬜ |
+
+</details>
+
+---
+
 ## Java 
 <details>
   <summary>  JAVA 고급 1편 정리 (멀티스레드와 동시성) </summary>

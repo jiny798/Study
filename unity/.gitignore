@@ -1,0 +1,61 @@
+# Unity 프로젝트용 .gitignore
+# 이 폴더(unity/) 아래 각 프로젝트 폴더(unity/<프로젝트>/)의 자동 생성 파일을 제외합니다.
+# 기준: github/gitignore 의 Unity.gitignore
+
+# 에디터가 다시 만드는 폴더 (수 GB)
+/*/[Ll]ibrary/
+/*/[Tt]emp/
+/*/[Oo]bj/
+/*/[Bb]uild/
+/*/[Bb]uilds/
+/*/[Ll]ogs/
+/*/[Uu]ser[Ss]ettings/
+/*/[Mm]emoryCaptures/
+/*/[Rr]ecordings/
+
+# 에셋 스토어 도구 등
+/*/[Aa]ssets/AssetStoreTools*
+/*/[Aa]ssets/Plugins/Editor/JetBrains*
+
+# IDE 가 만드는 파일
+.vs/
+.idea/
+.vscode/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# 디버그 심볼 메타
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# 크래시 리포트, 빌드 결과물
+sysinfo.txt
+mono_crash.*
+*.apk
+*.aab
+*.unitypackage
+*.unitypackage.meta
+*.app
+crashlytics-build.properties
+
+# Addressables 빌드 결과
+/*/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+/*/[Aa]ssets/[Ss]treaming[Aa]ssets/aa.meta
+/*/[Aa]ssets/[Ss]treaming[Aa]ssets/aa/*
