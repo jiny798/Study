@@ -2,14 +2,19 @@
 
 이 문서만 읽으면 다른 Claude 계정에서도 "유니티 기초" 연재를 다음 편부터 이어서 쓸 수 있게 정리했어요. 저장소 공통 규칙은 [../CLAUDE.md](../CLAUDE.md)에 있어요.
 
-## 1. 지금 상태 (2026-12-14 기준)
+## 1. 지금 상태 (2026-12-15 기준)
 
 - **강의**: 인프런 "[C#과 유니티로 만드는 MMORPG 게임 개발 시리즈] Part3: 유니티 엔진" (Rookiss), courseId `324817`
-- **진도**: README의 Unity 진도표 14단원 중 **2단원(유니티 기초: Component, Singleton)까지 완료**
+- **진도**: README의 Unity 진도표 14단원 중 **2단원까지 완료, 3단원(Transform)은 절반**
+  - 3단원은 두 편으로 나눴어요. **3편 = 플레이어 설정, Position, Vector3 (완료)**, **4편 = Rotation, Input Manager (다음)**
   - 블로그 1편: https://jiny798.github.io/posts/unity-basics-01-setup/ (원고 `_posts/2026-12-14-unity-basics-01-setup.md`)
   - 블로그 2편: https://jiny798.github.io/posts/unity-basics-02-component-manager/ (원고 `_posts/2026-12-14-unity-basics-02-component-manager.md`)
-  - 실습 코드: `Assets/Scripts/HelloUnity.cs`(1편), `Rotator.cs`, `Managers/Managers.cs`, `Practice/*`(2편)
-- **다음 할 일**: 3단원 "Transform" (플레이어 설정, Position, Vector3, Rotation, Input Manager) → 블로그 3편
+  - 블로그 3편: https://jiny798.github.io/posts/unity-basics-03-position-vector3/ (원고 `_posts/2026-12-15-unity-basics-03-position-vector3.md`)
+  - 실습 코드: `Assets/Scripts/HelloUnity.cs`(1편), `Rotator.cs`, `Managers/Managers.cs`, `Practice/*`(2편), `PlayerController.cs`, `Practice/{MoveLogger,MyVector,VectorPractice,SpaceCheck,Chaser}.cs`, `ScriptTemplates/`(3편)
+- **다음 할 일**: 3단원 나머지 "Rotation", "Input Manager" 수업 → 블로그 4편
+  - 회전: `eulerAngles`, `Rotate`, `Quaternion.Euler`, `LookRotation`, `Slerp`, 짐벌 락
+  - 입력 매니저: 일반 C# 클래스 `InputManager`(`Action KeyAction`, `Input.anyKey`), `Managers`가 들고 있다가 대신 불러 주기, 구독은 `-=` 후 `+=`
+  - 3편 `PlayerController`(Translate 버전)에서 이어서 시작해요. 씬의 Player Rotation은 0이에요.
 
 ### 앞 편에서 다음 편들에 넘긴 약속
 
@@ -17,12 +22,16 @@
 
 | 약속 | 어디서 한 말 | 다룰 곳 |
 |---|---|---|
-| Transform(위치, 회전)을 자세히, 키보드로 움직이기 | 2편 1-2, 마무리 | 3편 (Transform) |
-| Input Manager(예전 방식)와 Input System 패키지(새 방식) 비교 | 1편, 2편 마무리 | 3편 (Input Manager 수업) |
-| 세부 매니저(입력, 리소스 등)는 **일반 C# 클래스**로 만들고 `Managers`가 대신 불러 주는 구조 | 2편 2-2 | 3편 Input Manager부터 |
+| 회전(Rotation)을 자세히, 키를 눌러 **움직이는 쪽을 바라보게** 하기 | 2편 마무리, 3편 4-4와 마무리 | **4편** |
+| Input Manager(예전 방식)와 Input System 패키지(새 방식) **직접 비교** | 1편, 2편 마무리, 3편 2-3 상자와 시작 부분 | **4편** (3편에서 미룸) |
+| 세부 매니저(입력, 리소스 등)는 **일반 C# 클래스**로 만들고 `Managers`가 대신 불러 주는 구조 | 2편 2-2 | **4편** 입력 매니저부터 |
+| 캐릭터 모델(에셋 스토어, Package Manager의 My Assets)로 바꿔 끼우기 | 3편 1-1 | Animation 단원 |
+| 큐브가 플레이어에 파고드는 문제(부딪히는 처리) | 3편 직접 해 보기 | Collision 단원 |
 | `Managers`에 `static` 값이 늘면 `ResetStatics()`에서 같이 비우기 | 2편 4-2 | 매니저를 늘릴 때마다 |
 | 씬을 바꾸는 방법, `DontDestroyOnLoad`와 매니저 중복 검사(`Awake`)가 실제로 쓰이는 장면 | 2편 3-3, 3-4 | Scene 단원 |
 | Box Collider와 충돌 | 2편 1-2 | Collision 단원 |
+
+3편에서 지킨 약속: Transform 위치와 키보드 이동(2편), `Time.deltaTime`의 뜻(2편 Rotator).
 
 ## 2. 연재 방식 ("우리만의 방식")
 
@@ -66,9 +75,15 @@
 - 씬: `Assets/Scenes/SampleScene.unity`
   - Main Camera, Directional Light
   - `HelloObject`: `HelloUnity`, `ManagersTest` (2편)
-  - `MyCube`: 빈 게임 오브젝트에 Mesh Filter(Cube), Mesh Renderer(Default-Material), Box Collider, `Rotator`를 붙인 것. Position `(1.2, 0, -6)`
+  - Main Camera는 3편부터 Position `(0, 8, -8)`, Rotation `(45, 0, 0)`
+  - `MyCube`: 빈 게임 오브젝트에 Mesh Filter(Cube), Mesh Renderer(Default-Material), Box Collider, `Rotator`를 붙인 것. 3편부터 Position `(4, 0.5, 4)`
+  - `Ground`(3편): Plane, Scale `(2, 1, 2)`, 머티리얼 `Materials/Ground`(연두). Plane이라 Mesh Collider가 붙어 있어요
+  - `Player`(3편): Capsule, Position `(0, 1, 0)`, 머티리얼 `PlayerBody`(파랑), `PlayerController`(Translate 버전)
+    - 자식 `Visor`: Cube, localPosition `(0, 0.5, 0.4)`, Scale `(0.7, 0.25, 0.3)`, 머티리얼 `Visor`(거의 검정). 바라보는 쪽(+Z) 표시
   - `@Managers`: `Managers` (싱글톤, `DontDestroyOnLoad`, `ResetStatics`)
 - 스크립트 폴더: `Scripts/`(재사용 컴포넌트), `Scripts/Managers/`(매니저), `Scripts/Practice/`(글의 실험용. 씬에는 `ManagersTest`만 붙어 있어요)
+- `Assets/ScriptTemplates/1-Scripting__MonoBehaviour Script-NewMonoBehaviourScript.cs.txt`(3편): 기본 양식에서 영어 주석 두 줄을 뺀 **프로젝트 전용 새 스크립트 양식**. 새 스크립트는 주석 없이 `Start`, `Update`만 생겨요
+- (3편에서 발견) Unity 6.7은 `static` 필드가 있는 타입에 컴파일 경고 **UAL0010/UAL0013**을 띄워요. `Unity.Scripting.LifecycleManagement`의 `[AutoStaticsCleanup]`(타입을 `partial`로) 또는 `[NoAutoStaticsCleanup]`을 붙이라는 내용이에요. `Managers.cs`(`s_instance`), `PlayCounter.cs`(`s_playCount`)에서 떠요. 2편의 `ResetStatics`와 이어지는 내용이라, 매니저를 늘리는 4편이나 별도 팁으로 다룰 만해요. 다루기 전에 실제 동작을 꼭 실험해요
 - Console의 **Clear on Play**가 켜져 있어요. 플레이를 시작할 때마다 Console이 비워져서, 플레이 여러 번의 출력을 모아야 하면 아래 "출력 모으기"처럼 로그 파일을 봐요.
 - `Library`, `Temp`, `Logs`, `UserSettings`, `.sln`, `.csproj`는 `unity/.gitignore`로 빠져요.
 
@@ -91,9 +106,11 @@
 | 파일 | 역할 |
 |---|---|
 | `ch02/BookTour.cs` + `ch02/package.json` + `ch02/BookTour.Editor.asmdef` | **2편부터 쓰는 방식.** 임시 로컬 패키지로 넣는 상태 머신 (아래 순서) |
+| `ch03/BookTour.cs` | 3편 다시 찍기 버전. **플레이 중 키 입력**(`PressKeys`)과 Run In Background 임시 켜기가 들어 있어요. 키 입력 장면이 있는 편은 이걸 복사해서 시작해요 |
+| `ch03/BookTour_first.cs`, `ch03/KeyProbe.cs.txt` | 3편 첫 촬영 버전(설정 장면, 템플릿 실험 포함)과 키 입력 확인용 임시 스크립트 |
 | `BookTour.cs` | 1편 버전 (`Assets/Editor`에 넣는 방식, 참고용) |
-| `capture-on-request.ps1` | `<이름>.req`가 생기면 Unity 창을 `<이름>.png`로 찍는 감시 스크립트 |
-| `ch01_images.py`, `ch02_images.py` | 편별 이미지 가공 (가리기, 번호 상자, 잘라 붙이기, 두 패널 비교, webp 저장) |
+| `capture-on-request.ps1` | `<이름>.req`가 생기면 Unity 창을 `<이름>.png`로 찍는 감시 스크립트. 3편부터 `<이름>.key`(내용 예: `W+D 500 @460,800`)가 생기면 Unity를 앞으로 가져와 Game 창 좌표를 클릭하고 키를 500ms 누른 뒤 `<이름>.keydone`(`front=True/False`)을 남겨요 |
+| `ch01_images.py`, `ch02_images.py`, `ch03_images.py` | 편별 이미지 가공 (가리기, 번호 상자, 잘라 붙이기, 여러 패널 비교, 출발점 표시, webp 저장) |
 
 순서 (2편 방식):
 
@@ -139,6 +156,10 @@
 - (2편) 에디터가 떠 있는 상태에서 패키지 파일을 고치면, Unity 창이 포커스를 받아야 다시 불러와요. `(New-Object -ComObject WScript.Shell).AppActivate(<pid>)`로 창을 앞으로 가져오면 돼요.
 - (2편) 코드로 `Undo.AddComponent<MeshRenderer>()`를 하면 머티리얼 칸이 비어(분홍색) 있어요. 글감이 됐어요.
 - (2편) 플레이 중 Hierarchy를 찍을 때 `EditorGUIUtility.PingObject`로 대상 줄을 펼치면, 그 줄이 노랗게 강조된 채로 찍혀요. 선택 표시처럼 보여서 그대로 썼어요.
+- (3편) **플레이 중 키 입력이 안 먹었던 원인은 `runInBackground: 0`이었어요.** 키를 보내는 순간 외에는 Unity가 앞에 없어서 플레이 모드가 멈춰 있었고, Rotator도 Chaser도 안 움직였어요. 투어 시작에 `PlayerSettings.runInBackground = true`로 켜고 끝에 원래 값으로 돌려요. 그래도 `ProjectSettings.asset`이 다시 저장되며 다른 줄이 바뀌니 **끝나면 `git checkout -- ProjectSettings/ProjectSettings.asset`**으로 되돌려요.
+- (3편) 키를 보내기 전에 Game 창을 클릭(`@x,y`, 2 by 3 레이아웃에서 창 기준 `(460, 800)`)하고, 키는 가상 키 코드와 스캔 코드를 같이 보내요. 키가 들어가는지는 `KeyProbe`처럼 **저장소 밖 파일**에 적어서 확인해요 (`Debug.Log`로 찍으면 Console 캡처에 섞여요).
+- (3편) `AssetDatabase.FindAssets("NewMonoBehaviourScript")`가 `Assets/ScriptTemplates`의 양식 파일까지 찾아서 **지워 버렸어요.** 찾은 경로를 `.cs`로 끝나는지 확인한 뒤 지워요.
+- (3편) 이동 결과는 `MoveLogger`(움직이다 멈추면 프레임 수, 시간, 거리를 찍는 연습용 스크립트)로 숫자를 얻었어요. 에디터는 1초에 300~370프레임쯤 돌았어요.
 - (2편) `Project Settings` 창을 Inspector 옆에 붙여 찍었더니 폭이 좁아 Editor 페이지의 Enter Play Mode Settings가 보이지 않았어요. 설정 화면이 필요하면 창을 넓게 띄워 따로 찍는 방법을 찾아야 해요.
 
 ### 5-2. 이미지 규칙
@@ -168,6 +189,8 @@
 - **스크립트 템플릿**: `...\Editor\Data\Resources\ScriptTemplates\` (1편의 `MonoBehaviour Script` 기본 코드가 여기 있어요)
 - **Hub 한국어 화면 문구**: `C:\Program Files\WindowsApps\UnityTechnologies.UnityHub_4.0.3.65535_x64__2vrhnee42bhxm\app\assets\i18n\ko_kr\*.json` (영어는 `en\`). 폴더 권한 때문에 `cd`는 안 되지만 Python으로 파일을 읽을 수는 있어요.
 - **프로젝트 설정값**: `unity/MMORPG-Part3/ProjectSettings/*.asset`
+- **단축키 (3편)**: 에디터를 닫고 임시 패키지에 `ShortcutManager.instance.GetAvailableShortcutIds()`와 `GetShortcutBinding(id)`를 파일로 적는 정적 메서드를 넣은 뒤 `Unity.exe -batchmode -projectPath <경로> -executeMethod ShortcutDump.Run -logFile <파일>`로 돌렸어요. 예: `Tools/Toggle Pivot Orientation => X`, `Scene View/Render Mode/Shaded Wireframe => Alt+2`
+- **메뉴 항목 (3편)**: 에디터 안에서 `Unsupported.GetSubmenus("GameObject/3D Object")`를 리플렉션으로 불러 실제 메뉴 목록을 로그로 남겼어요 (`ch03/BookTour.cs`의 `LogMenus`)
 
 ## 6. 블로그 글 형식
 

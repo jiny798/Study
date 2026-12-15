@@ -1,0 +1,4 @@
+{
+  "name": "BookTour.Editor",
+  "includePlatforms": ["Editor"]
+}

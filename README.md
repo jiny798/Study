@@ -17,7 +17,7 @@
 |---|---|---|---|
 | 1 | 개론 (환경 설정) | ✅ [HelloUnity.cs](unity/MMORPG-Part3/Assets/Scripts/HelloUnity.cs) | ✅ [1편](https://jiny798.github.io/posts/unity-basics-01-setup/) |
 | 2 | 유니티 기초 (Component, Singleton) | ✅ [Managers.cs](unity/MMORPG-Part3/Assets/Scripts/Managers/Managers.cs), [Rotator.cs](unity/MMORPG-Part3/Assets/Scripts/Rotator.cs), [Practice](unity/MMORPG-Part3/Assets/Scripts/Practice) | ✅ [2편](https://jiny798.github.io/posts/unity-basics-02-component-manager/) |
-| 3 | Transform | ⬜ | ⬜ |
+| 3 | Transform | 🟡 [PlayerController.cs](unity/MMORPG-Part3/Assets/Scripts/PlayerController.cs), [Practice](unity/MMORPG-Part3/Assets/Scripts/Practice) (위치·Vector3 끝, 회전·입력 매니저는 4편) | 🟡 [3편](https://jiny798.github.io/posts/unity-basics-03-position-vector3/) |
 | 4 | Prefab | ⬜ | ⬜ |
 | 5 | Collision | ⬜ | ⬜ |
 | 6 | Camera | ⬜ | ⬜ |
@@ -29,6 +29,8 @@
 | 12 | Coroutine | ⬜ | ⬜ |
 | 13 | Data | ⬜ | ⬜ |
 | 14 | 미니 RPG | ⬜ | ⬜ |
+
+✅ 끝남 · 🟡 일부 진행 (한 섹션을 여러 편으로 나눠 쓰는 중) · ⬜ 아직
 
 </details>
 

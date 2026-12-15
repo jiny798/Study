@@ -1,0 +1,31 @@
+using System.IO;
+using UnityEngine;
+
+// 캡처 확인용(글에는 안 씀): 키 입력이 플레이 모드에 들어오는지 파일에 적어요
+public class KeyProbe : MonoBehaviour
+{
+    const string PathLog = @"F:\study\captures\ch03\probe.log";
+    int _gui;
+
+    static void Write(string s) =>
+        File.AppendAllText(PathLog, $"{System.DateTime.Now:HH:mm:ss.fff} {s}\n");
+
+    void Start() => Write($"start runInBackground={Application.runInBackground}");
+
+    void Update()
+    {
+        if (Input.anyKeyDown)
+            Write($"anyKeyDown frame={Time.frameCount} W={Input.GetKey(KeyCode.W)} " +
+                  $"D={Input.GetKey(KeyCode.D)} focused={Application.isFocused}");
+        if (Time.frameCount % 300 == 0)
+            Write($"alive frame={Time.frameCount} t={Time.time:F2}");
+    }
+
+    void OnGUI()
+    {
+        var e = Event.current;
+        if (e.type == EventType.KeyDown && _gui++ < 6) Write($"OnGUI KeyDown {e.keyCode}");
+    }
+
+    void OnApplicationFocus(bool f) => Write($"focus {f}");
+}

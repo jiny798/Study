@@ -9,6 +9,10 @@ param(
 # When the editor writes <name>.req into $Dir, capture the main Unity window and write <name>.done.
 # Each request is saved twice: <name>.png (PrintWindow, window content only)
 # and <name>_screen.png (CopyFromScreen, what is on screen). Use <name>.png for posts.
+# When the editor writes <name>.key (text like "W 500" or "W+D 500" or "ENTER 80",
+# optionally followed by "@x,y" to click that window-relative point first, e.g. "W 500 @460,800"),
+# bring Unity to the front, hold those keys for the given milliseconds, release them,
+# and write <name>.keydone. Used to drive Input.GetKey in Play Mode.
 # Exits when tour.finished appears or after $Seconds.
 # NOTE: keep this file ASCII-only. Windows PowerShell 5.1 reads BOM-less UTF-8 as ANSI
 # and Korean comments can break parsing.
@@ -29,6 +33,21 @@ public static class W {
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool repaint);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code, uint mapType);
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int dx, int dy, uint data, UIntPtr extra);
+    public static void Click(int x, int y) {
+        SetCursorPos(x, y);
+        mouse_event(0x02, 0, 0, 0, UIntPtr.Zero);
+        mouse_event(0x04, 0, 0, 0, UIntPtr.Zero);
+    }
+    // Unity's game input reads the hardware scan code, so send it together with the virtual key.
+    public static void Key(int vk, bool up) {
+        byte scan = (byte)MapVirtualKey((uint)vk, 0);
+        keybd_event((byte)vk, scan, up ? 2u : 0u, UIntPtr.Zero);
+    }
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
     public static List<IntPtr> Visible() {
         var list = new List<IntPtr>();
@@ -67,6 +86,37 @@ function Save-Window($h, $file) {
     $bmp2.Save(($file -replace '\.png$', '_screen.png'), [System.Drawing.Imaging.ImageFormat]::Png); $bmp2.Dispose()
 }
 
+function Get-VK([string]$k) {
+    switch ($k.ToUpper()) {
+        'ENTER' { return 0x0D }
+        'ESC'   { return 0x1B }
+        'SPACE' { return 0x20 }
+        default { return [int][char]$k.ToUpper() }
+    }
+}
+
+function Press-Keys($h, [string]$spec) {
+    $parts = $spec.Trim() -split '\s+'
+    $keys = $parts[0] -split '\+'
+    $ms = [int]$parts[1]
+    $procId = 0; [void][W]::GetWindowThreadProcessId($h, [ref]$procId)
+    [void]$shell.AppActivate([int]$procId)
+    Start-Sleep -Milliseconds 400
+    if ($parts.Count -gt 2 -and $parts[2].StartsWith('@')) {
+        $xy = $parts[2].Substring(1) -split ','
+        $r = New-Object W+RECT; [void][W]::GetWindowRect($h, [ref]$r)
+        [W]::Click($r.L + [int]$xy[0], $r.T + [int]$xy[1])
+        Start-Sleep -Milliseconds 300
+    }
+    $front = ([W]::GetForegroundWindow() -eq $h)
+    foreach ($k in $keys) { [W]::Key((Get-VK $k), $false) }
+    Start-Sleep -Milliseconds $ms
+    [array]::Reverse($keys)
+    foreach ($k in $keys) { [W]::Key((Get-VK $k), $true) }
+    return $front
+}
+
+$shell = New-Object -ComObject WScript.Shell
 New-Item -ItemType Directory -Force $Dir | Out-Null
 $end = (Get-Date).AddSeconds($Seconds)
 $sized = ($Width -le 0)
@@ -88,6 +138,16 @@ while ((Get-Date) -lt $end) {
         else { "no unity window for $name" }
         Remove-Item $req.FullName -Force
         Set-Content -Path (Join-Path $Dir "$name.done") -Value "ok"
+    }
+    foreach ($kr in Get-ChildItem $Dir -Filter *.key -ErrorAction SilentlyContinue) {
+        $name = [IO.Path]::GetFileNameWithoutExtension($kr.Name)
+        $spec = (Get-Content $kr.FullName -Raw)
+        $h = Get-UnityMain
+        $front = $false
+        if ($h -ne [IntPtr]::Zero) { $front = Press-Keys $h $spec; "keys $name [$($spec.Trim())] front=$front" }
+        else { "no unity window for key $name" }
+        Remove-Item $kr.FullName -Force
+        Set-Content -Path (Join-Path $Dir "$name.keydone") -Value "front=$front"
     }
     if (Test-Path (Join-Path $Dir 'tour.finished')) { "tour finished"; break }
     Start-Sleep -Milliseconds 250
