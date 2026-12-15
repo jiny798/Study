@@ -17,7 +17,7 @@
 |---|---|---|---|
 | 1 | 개론 (환경 설정) | ✅ [HelloUnity.cs](unity/MMORPG-Part3/Assets/Scripts/HelloUnity.cs) | ✅ [1편](https://jiny798.github.io/posts/unity-basics-01-setup/) |
 | 2 | 유니티 기초 (Component, Singleton) | ✅ [Managers.cs](unity/MMORPG-Part3/Assets/Scripts/Managers/Managers.cs), [Rotator.cs](unity/MMORPG-Part3/Assets/Scripts/Rotator.cs), [Practice](unity/MMORPG-Part3/Assets/Scripts/Practice) | ✅ [2편](https://jiny798.github.io/posts/unity-basics-02-component-manager/) |
-| 3 | Transform | 🟡 [PlayerController.cs](unity/MMORPG-Part3/Assets/Scripts/PlayerController.cs), [Practice](unity/MMORPG-Part3/Assets/Scripts/Practice) (위치·Vector3 끝, 회전·입력 매니저는 4편) | 🟡 [3편](https://jiny798.github.io/posts/unity-basics-03-position-vector3/) |
+| 3 | Transform | ✅ [PlayerController.cs](unity/MMORPG-Part3/Assets/Scripts/PlayerController.cs), [InputManager.cs](unity/MMORPG-Part3/Assets/Scripts/Managers/InputManager.cs), [Practice](unity/MMORPG-Part3/Assets/Scripts/Practice) | ✅ [3편](https://jiny798.github.io/posts/unity-basics-03-position-vector3/), [4편](https://jiny798.github.io/posts/unity-basics-04-rotation-input-manager/) |
 | 4 | Prefab | ⬜ | ⬜ |
 | 5 | Collision | ⬜ | ⬜ |
 | 6 | Camera | ⬜ | ⬜ |

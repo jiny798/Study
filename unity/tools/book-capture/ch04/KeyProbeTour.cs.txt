@@ -1,0 +1,122 @@
+// 키 입력을 Unity를 앞으로 꺼내지 않고 넣을 수 있는지 시험하는 임시 스크립트
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditorInternal;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+[InitializeOnLoad]
+public static class KeyProbeTour
+{
+    const string Dir = @"F:\study\captures\ch04\probe";
+    static int s_step;
+    static double s_waitUntil;
+    static string s_pending = "";
+    static Action s_holdTick, s_holdEnd;
+    static double s_releaseAt;
+    static string s_holdName;
+    static List<bool> s_samples = new List<bool>();
+    static Vector3 s_before;
+    static bool s_oldBg;
+
+    static KeyProbeTour()
+    {
+        string start = Path.Combine(Dir, "probe.start");
+        if (!File.Exists(start)) return;
+        File.Delete(start);
+        s_step = 1; s_waitUntil = Now + 12;
+        EditorApplication.update += Tick;
+        Log("probe begin");
+    }
+
+    static double Now => EditorApplication.timeSinceStartup;
+    static void Log(string m) =>
+        File.AppendAllText(Path.Combine(Dir, "probe.log"), $"{DateTime.Now:HH:mm:ss.fff} {m}\n");
+    static Type GvType => typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
+    static EditorWindow Gv => Resources.FindObjectsOfTypeAll(GvType).FirstOrDefault() as EditorWindow;
+    static Vector3 Pos => GameObject.Find("Player")?.transform.position ?? Vector3.negativeInfinity;
+
+    static void Env(string tag)
+    {
+        Log($"{tag}: isFocused={Application.isFocused} appActive={InternalEditorUtility.isApplicationActive} " +
+            $"focusedWindow={EditorWindow.focusedWindow?.GetType().Name} gvHasFocus={Gv?.hasFocus} playing={EditorApplication.isPlaying}");
+    }
+
+    static MethodInfo s_queue;
+    static void Queue(KeyCode k, bool down)
+    {
+        s_queue ??= typeof(EditorGUIUtility).GetMethod("QueueGameViewInputEvent",
+            BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        s_queue.Invoke(null, new object[] { new Event { type = down ? EventType.KeyDown : EventType.KeyUp, keyCode = k } });
+    }
+    static void Send(KeyCode k, bool down) =>
+        Gv.SendEvent(new Event { type = down ? EventType.KeyDown : EventType.KeyUp, keyCode = k });
+
+    static void Hold(string name, double sec, Action begin, Action tick, Action end)
+    {
+        s_holdName = name; s_before = Pos; s_samples.Clear();
+        Env(name + " before");
+        begin?.Invoke();
+        s_holdTick = tick; s_holdEnd = end; s_releaseAt = Now + sec;
+    }
+
+    static void Tick()
+    {
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+        if (s_holdEnd != null)
+        {
+            if (Now < s_releaseAt) { s_holdTick?.Invoke(); s_samples.Add(Input.GetKey(KeyCode.D)); return; }
+            s_holdEnd(); s_holdEnd = null; s_holdTick = null;
+            Log($"{s_holdName}: moved {Vector3.Distance(s_before, Pos):F2} pos={Pos} " +
+                $"GetKey(D) true {s_samples.Count(b => b)}/{s_samples.Count}");
+            s_waitUntil = Now + 1.5; return;
+        }
+        if (s_pending != "")
+        {
+            string p = Path.Combine(Dir, s_pending);
+            if (!File.Exists(p)) return;
+            string c = File.ReadAllText(p).Trim(); File.Delete(p); s_pending = "";
+            Log($"{s_holdName}: watcher said [{c}] moved {Vector3.Distance(s_before, Pos):F2} pos={Pos}");
+            s_waitUntil = Now + 1.5; return;
+        }
+        if (Now < s_waitUntil) return;
+        try { Run(); } catch (Exception e) { Log("ERROR " + e); EditorApplication.update -= Tick; }
+    }
+
+    static void Run()
+    {
+        switch (s_step++)
+        {
+            case 1:
+                s_oldBg = PlayerSettings.runInBackground;
+                PlayerSettings.runInBackground = true;
+                Env("edit");
+                EditorApplication.EnterPlaymode(); s_waitUntil = Now + 4; break;
+            case 2:
+                Hold("A queue-once", 0.5, () => Queue(KeyCode.D, true), null, () => Queue(KeyCode.D, false)); break;
+            case 3:
+                Hold("B queue-every-tick", 0.5, null, () => Queue(KeyCode.D, true), () => Queue(KeyCode.D, false)); break;
+            case 4:
+                Hold("C gameview-sendevent", 0.5, null, () => Send(KeyCode.D, true), () => Send(KeyCode.D, false)); break;
+            case 5:
+                s_holdName = "D postmessage"; s_before = Pos; Env(s_holdName + " before");
+                File.WriteAllText(Path.Combine(Dir, "post-d.post"), "D 500");
+                s_pending = "post-d.postdone"; break;
+            case 6:
+                EditorWindow.FocusWindowIfItsOpen(GvType);
+                Hold("E focus+queue-every-tick", 0.5, null, () => Queue(KeyCode.D, true), () => Queue(KeyCode.D, false)); break;
+            case 7:
+                Env("end");
+                EditorApplication.ExitPlaymode(); s_waitUntil = Now + 3; break;
+            default:
+                PlayerSettings.runInBackground = s_oldBg;
+                Log("probe finished");
+                File.WriteAllText(Path.Combine(Dir, "tour.finished"), "ok");
+                EditorApplication.update -= Tick; break;
+        }
+    }
+}

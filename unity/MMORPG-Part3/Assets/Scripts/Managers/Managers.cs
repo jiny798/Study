@@ -14,6 +14,18 @@ public class Managers : MonoBehaviour
         }
     }
 
+    // 세부 매니저는 일반 C# 클래스라서 new로 만들어 들고 있어요
+    InputManager _input = new InputManager();
+
+    // Managers.Input으로 어디서든 꺼내 써요
+    public static InputManager Input => Instance._input;
+
+    void Update()
+    {
+        // 매 프레임 입력을 확인해서 구독한 함수들을 불러 줘요
+        _input.OnUpdate();
+    }
+
     void Awake()
     {
         if (s_instance == null)

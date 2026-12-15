@@ -748,6 +748,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   _speed: 10
+  _turnSpeed: 10
 --- !u!1 &1528906728
 GameObject:
   m_ObjectHideFlags: 0
